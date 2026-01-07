@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神奇變色黏土大冒險</title>
+    
+    <!-- 引入 Google Fonts: Zen Maru Gothic (圓體) 和 Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. 變數與基礎設定 --- */
+        :root {
+            /* 品牌色 */
+            --primary-teal: #00b894;   /* 青綠色 */
+            --primary-orange: #ff7675; /* 暖橙紅色 */
+            --secondary-yellow: #ffeaa7; /* 亮黃色 */
+            --bg-cream: #FFF8E1;       /* 柔和奶油黃背景 */
+            --card-bg: #FFFFFF;
+            
+            /* 文字色 */
+            --text-dark: #2d3436;
+            --text-gray: #636e72;
+
+            /* 黏土球初始顏色變數 */
+            --clay-main: 75, 75, 200; 
+            --clay-shadow: 25, 25, 112; 
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            line-height: 1.7;
+            background-image: radial-gradient(#ffeaa7 20%, transparent 20%);
+            background-size: 30px 30px;
+        }
+
+        /* --- 2. 標題與波浪設計 --- */
+        header {
+            background: linear-gradient(135deg, var(--primary-teal), #55efc4);
+            color: white;
+            text-align: center;
+            padding: 3rem 1rem 6rem 1rem;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin: 0;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+        }
+
+        header .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-top: 10px;
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 50px;
+        }
+
+        /* 波浪 SVG */
+        .custom-shape-divider-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+        }
+        .custom-shape-divider-bottom svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 60px;
+        }
+        .custom-shape-divider-bottom .shape-fill {
+            fill: var(--bg-cream);
+        }
+
+        /* --- 3. 容器與卡片佈局 --- */
+        .container {
+            max-width: 1000px;
+            margin: -50px auto 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        section {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05), 0 5px 15px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.02);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: var(--primary-teal);
+            font-size: 1.8rem;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 30px;
+            background: var(--primary-orange);
+            border-radius: 4px;
+        }
+
+        /* --- 4. 區塊樣式 --- */
+        .science-box {
+            background: #e0fbfc;
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        .science-icon { font-size: 4rem; filter: drop-shadow(0 4px 0 rgba(0,0,0,0.1)); }
+
+        .material-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 20px;
+        }
+        .material-item {
+            background: #fff;
+            border: 2px solid var(--secondary-yellow);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--text-dark);
+            transition: 0.2s;
+        }
+        .material-item:hover { background: var(--secondary-yellow); transform: scale(1.05); }
+        .material-item span { font-size: 2.5rem; display: block; margin-bottom: 5px; }
+
+        /* --- 5. 3D 互動實驗室 --- */
+        #lab {
+            text-align: center;
+            background: linear-gradient(to bottom, #fff, #f0fdfc);
+            border: 2px solid var(--primary-teal);
+        }
+
+        .clay-ball-container {
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 500px;
+        }
+
+        .clay-ball {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            position: relative;
+            background: radial-gradient(
+                circle at 35% 35%, 
+                rgba(255, 255, 255, 0.8) 5%,
+                rgb(var(--clay-main)) 40%,
+                rgb(var(--clay-shadow)) 85%
+            );
+            box-shadow: 
+                0 25px 30px rgba(0,0,0,0.2),
+                inset -10px -10px 30px rgba(0,0,0,0.2);
+            transition: width 0.3s, height 0.3s;
+            animation: float-breathe 4s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes float-breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02, 0.98) translateY(5px); }
+        }
+
+        .clay-ball:active { transform: scale(0.9, 1.1); }
+
+        .controls {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            display: inline-block;
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+        }
+
+        input[type=range] { -webkit-appearance: none; width: 100%; margin: 15px 0; background: transparent; }
+        input[type=range]:focus { outline: none; }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 15px; cursor: pointer;
+            background: linear-gradient(90deg, #3742fa, #ff7675);
+            border-radius: 25px; border: 2px solid #dfe6e9;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 35px; width: 35px; border-radius: 50%;
+            background: #ffffff; border: 4px solid var(--text-dark);
+            cursor: pointer; -webkit-appearance: none; margin-top: -12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3); transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+
+        .btn-group { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+        
+        button {
+            background-color: var(--primary-teal);
+            border: none; color: white; padding: 12px 25px;
+            font-size: 1rem; font-weight: bold; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 4px 0 #008c70;
+            transition: all 0.1s; flex: 1; font-family: inherit;
+        }
+        button.hot-btn { background-color: var(--primary-orange); box-shadow: 0 4px 0 #d63031; }
+        button:active { transform: translateY(4px); box-shadow: none !important; }
+
+        .temp-labels { display: flex; justify-content: space-between; font-weight: bold; color: var(--text-gray); font-size: 0.9rem; margin-top: 5px; }
+
+        /* --- 6. 步驟卡片 --- */
+        #steps { border-color: var(--primary-orange); }
+        .step-container { display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; }
+        
+        .step-card {
+            background: white; border-radius: 25px; width: 200px; padding: 20px;
+            text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            cursor: pointer; position: relative;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px solid transparent;
+        }
+
+        .step-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--primary-orange);
+            box-shadow: 0 20px 30px rgba(255, 118, 117, 0.2);
+        }
+
+        .play-area {
+            position: absolute; top: 15px; right: 15px;
+            background: var(--primary-orange); color: white;
+            border-radius: 20px; padding: 5px 12px;
+            font-size: 11px; display: flex; align-items: center; gap: 5px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2); z-index: 2;
+        }
+
+        .step-number {
+            background: var(--primary-teal); color: white;
+            width: 35px; height: 35px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 10px auto; font-size: 1.2rem; font-weight: 900;
+        }
+        .step-img { font-size: 3.5rem; display: block; margin: 15px 0; }
+        .step-card h3 { color: var(--text-dark); margin: 10px 0; }
+        .step-card p { color: var(--text-gray); font-size: 0.9rem; line-height: 1.5; }
+
+        /* --- Modal 動畫 --- */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(45, 52, 54, 0.8); z-index: 1000;
+            backdrop-filter: blur(5px); justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: white; width: 90%; max-width: 500px;
+            border-radius: 30px; padding: 30px;
+            text-align: center; position: relative;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .close-btn { 
+            position: absolute; top: 15px; right: 20px; font-size: 2.5rem; 
+            color: #b2bec3; cursor: pointer; line-height: 0.8; transition: 0.2s;
+        }
+        .close-btn:hover { color: var(--primary-orange); transform: rotate(90deg); }
+        .animation-stage {
+            height: 220px; background: #f1f2f6; border-radius: 20px;
+            margin: 25px 0; position: relative; overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            border: 2px dashed #dfe6e9;
+        }
+
+        /* --- 動畫關鍵影格 --- */
+        .anim-bowl { font-size: 5rem; position: absolute; bottom: 20px; z-index: 1; }
+        .anim-water { font-size: 2rem; position: absolute; top: 20px; left: 40%; animation: drop 1s infinite; opacity: 0; }
+        .anim-flour { font-size: 2rem; position: absolute; top: 20px; right: 40%; animation: drop 1.2s infinite 0.5s; opacity: 0; }
+        @keyframes drop { 0% { top: 20px; opacity: 1; } 80% { top: 100px; opacity: 1; } 100% { top: 120px; opacity: 0; } }
+        
+        .anim-dough { width: 100px; height: 100px; background: #ffeaa7; border-radius: 50%; position: relative; animation: squish 1s infinite alternate; }
+        .anim-hand-left { font-size: 3rem; position: absolute; left: 20%; animation: pushL 1s infinite alternate; }
+        .anim-hand-right { font-size: 3rem; position: absolute; right: 20%; animation: pushR 1s infinite alternate; }
+        @keyframes squish { 0% { transform: scale(1, 1); } 100% { transform: scale(0.8, 1.1); } }
+        @keyframes pushL { 0% { left: 20%; } 100% { left: 30%; } }
+        @keyframes pushR { 0% { right: 20%; } 100% { right: 30%; } }
+
+        .anim-dough-step3 { width: 100px; height: 100px; background: #ffeaa7; border-radius: 50%; animation: changeColor 3s infinite; }
+        .anim-powder { font-size: 2rem; position: absolute; top: 10px; animation: sparkle 1s infinite; }
+        @keyframes sparkle { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(80px) rotate(180deg); opacity: 0; } }
+        @keyframes changeColor { 0% { background: #ffeaa7; } 50% { background: #a29bfe; } 100% { background: #4b4bc8; } }
+
+        .anim-final-ball { width: 120px; height: 120px; background: #4b4bc8; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: background 0.5s; box-shadow: inset -10px -10px 20px rgba(0,0,0,0.2); }
+        .anim-finger { font-size: 3rem; position: absolute; bottom: -50px; right: -50px; animation: touch 3s infinite; }
+        @keyframes touch { 0% { transform: translate(0, 0); } 40% { transform: translate(-80px, -80px); } 60% { transform: translate(-80px, -80px); } 100% { transform: translate(0, 0); } }
+
+        /* --- 7. 另存 HTML 按鈕樣式 --- */
+        .save-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #6c5ce7; /* 醒目的紫色 */
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            box-shadow: 0 8px 15px rgba(108, 92, 231, 0.3);
+            cursor: pointer;
+            z-index: 9999;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .save-btn:hover {
+            transform: scale(1.1) translateY(-5px);
+            background: #a29bfe;
+            box-shadow: 0 15px 25px rgba(108, 92, 231, 0.4);
+        }
+
+        .save-btn:active {
+            transform: scale(0.95);
+        }
+
+        footer { text-align: center; padding: 40px; color: #b2bec3; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎨 神奇變色黏土</h1>
+        <div class="subtitle">像變魔術一樣！熱熱的就會變色喔！</div>
+        
+        <div class="custom-shape-divider-bottom">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+            </svg>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- 1. 科學小百科 -->
+        <section id="science">
+            <h2>🧪 科學小百科</h2>
+            <div class="science-box">
+                <div class="science-icon">🌡️</div>
+                <div>
+                    <p><strong>為什麼黏土會變色？</strong></p>
+                    <p>裡面有特別的<strong>「感溫變色粉」</strong>！它們就像怕熱的小精靈。</p>
+                    <p>當溫度<strong>升高</strong>時，小精靈改變形狀，黏土變色；冷卻後，又變回原來的樣子囉！</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 實驗材料清單 -->
+        <section id="materials">
+            <h2>🥣 實驗材料清單</h2>
+            <div class="material-grid">
+                <div class="material-item"><span>🥡</span>麵粉</div>
+                <div class="material-item"><span>💧</span>水</div>
+                <div class="material-item"><span>🧈</span>油</div>
+                <div class="material-item"><span>🧂</span>鹽</div>
+                <div class="material-item"><span>🥄</span>塔塔粉</div>
+                <div class="material-item"><span>✨</span>變色粉</div>
+            </div>
+        </section>
+
+        <!-- 3. 互動實驗室 (3D 球體) -->
+        <section id="lab">
+            <h2>🎮 互動實驗室</h2>
+            <p>試著拖動下方的溫度計，看看黏土球會發生什麼事！</p>
+            
+            <div class="clay-ball-container">
+                <div id="clayBall" class="clay-ball"></div>
+            </div>
+
+            <div class="controls">
+                <div class="btn-group">
+                    <button onclick="setTemp(0)">❄️ 放進冰箱</button>
+                    <button class="hot-btn" onclick="setTemp(100)">🔥 用吹風機</button>
+                </div>
+
+                <input type="range" id="tempSlider" min="0" max="100" value="0">
+                
+                <div class="temp-labels">
+                    <span style="color: #3742fa;">冷冰冰 (深藍)</span>
+                    <span style="color: #ff7675;">熱呼呼 (粉橘)</span>
+                </div>
+
+                <div id="status-text" style="font-size: 1.2rem; margin-top: 15px; font-weight: bold;">目前溫度：25°C</div>
+            </div>
+        </section>
+
+        <!-- 4. 動手做步驟 -->
+        <section id="steps">
+            <h2>🙌 動手做步驟</h2>
+            <p style="text-align:center; color:#636e72;">( 點擊卡片看動畫 🎬 )</p>
+            <div class="step-container">
+                <div class="step-card" onclick="openModal(1)">
+                    <div class="play-area" onclick.stop="return false;">
+                        <span class="play-icon">▶</span> 觀看步驟
+                    </div>
+                    <div class="step-number">1</div>
+                    <span class="step-img">🥣</span>
+                    <h3>混合材料</h3>
+                    <p>將 <strong>60ml 水</strong> 與 <strong>60g 麵粉</strong> 倒入碗中。</p>
+                </div>
+                <div class="step-card" onclick="openModal(2)">
+                    <div class="play-area" onclick.stop="return false;">
+                        <span class="play-icon">▶</span> 觀看步驟
+                    </div>
+                    <div class="step-number">2</div>
+                    <span class="step-img">👐</span>
+                    <h3>揉捏成型</h3>
+                    <p>加入其他材料，用力揉捏直到不黏手。</p>
+                </div>
+                <div class="step-card" onclick="openModal(3)">
+                    <div class="play-area" onclick.stop="return false;">
+                        <span class="play-icon">▶</span> 觀看步驟
+                    </div>
+                    <div class="step-number">3</div>
+                    <span class="step-img">✨</span>
+                    <h3>加入魔法</h3>
+                    <p>撒入<strong>感溫變色粉</strong>，讓顏色分布均勻。</p>
+                </div>
+                <div class="step-card" onclick="openModal(4)">
+                    <div class="play-area" onclick.stop="return false;">
+                        <span class="play-icon">▶</span> 觀看步驟
+                    </div>
+                    <div class="step-number">4</div>
+                    <span class="step-img">🎉</span>
+                    <h3>完成！</h3>
+                    <p>用手掌溫度試試看，黏土變色了嗎？</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 另存檔案按鈕 -->
+    <button class="save-btn" onclick="exportHTML()">
+        💾 另存網頁
+    </button>
+
+    <!-- Modal (維持原結構) -->
+    <div id="animModal" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModalDirect()">×</span>
+            <h3 id="modalTitle">步驟演示</h3>
+            <div id="stage" class="animation-stage"></div>
+            <p id="modalDesc">說明文字</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>🚀 設計給小小科學家的神奇實驗網頁</p>
+    </footer>
+
+    <script>
+        /* --- 3D 黏土球顏色控制邏輯 --- */
+        const slider = document.getElementById('tempSlider');
+        const ball = document.getElementById('clayBall');
+        const statusText = document.getElementById('status-text');
+
+        // 冷色調 (深藍/紫)
+        const coldMain = [75, 75, 200];
+        const coldShadow = [25, 25, 112];
+
+        // 熱色調 (粉紅/橘)
+        const hotMain = [255, 118, 117]; 
+        const hotShadow = [214, 48, 49];
+
+        slider.addEventListener('input', updateColor);
+
+        function setTemp(value) {
+            slider.value = value;
+            updateColor();
+        }
+
+        function updateColor() {
+            const val = slider.value;
+            const percent = val / 100;
+
+            const rMain = Math.round(coldMain[0] + (hotMain[0] - coldMain[0]) * percent);
+            const gMain = Math.round(coldMain[1] + (hotMain[1] - coldMain[1]) * percent);
+            const bMain = Math.round(coldMain[2] + (hotMain[2] - coldMain[2]) * percent);
+
+            const rShadow = Math.round(coldShadow[0] + (hotShadow[0] - coldShadow[0]) * percent);
+            const gShadow = Math.round(coldShadow[1] + (hotShadow[1] - coldShadow[1]) * percent);
+            const bShadow = Math.round(coldShadow[2] + (hotShadow[2] - coldShadow[2]) * percent);
+
+            ball.style.setProperty('--clay-main', `${rMain}, ${gMain}, ${bMain}`);
+            ball.style.setProperty('--clay-shadow', `${rShadow}, ${gShadow}, ${bShadow}`);
+
+            const simulatedTemp = Math.round(val / 2); 
+            statusText.innerText = `目前模擬溫度：${simulatedTemp}°C`;
+            if(val > 80) statusText.innerText += " 🔥 變熱了！";
+            else if (val < 20) statusText.innerText += " ❄️ 冷冷der！";
+        }
+
+        /* --- 步驟動畫 --- */
+        const modal = document.getElementById('animModal');
+        const stage = document.getElementById('stage');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+
+        function openModal(step) {
+            modal.style.display = 'flex';
+            stage.innerHTML = '';
+            if(step === 1) {
+                modalTitle.innerText = "步驟 1：混合材料";
+                modalDesc.innerText = "把水和麵粉通通倒進碗裡面！";
+                stage.innerHTML = `<div class="anim-water">💧</div><div class="anim-flour">🥡</div><div class="anim-bowl">🥣</div>`;
+            } else if (step === 2) {
+                modalTitle.innerText = "步驟 2：用力揉捏";
+                modalDesc.innerText = "左右手一起來，把黏土揉成圓球！";
+                stage.innerHTML = `<div class="anim-hand-left">👐</div><div class="anim-dough"></div><div class="anim-hand-right">👐</div>`;
+            } else if (step === 3) {
+                modalTitle.innerText = "步驟 3：加入變色粉";
+                modalDesc.innerText = "撒上魔法粉末，黏土慢慢變成深藍色囉！";
+                stage.innerHTML = `<div class="anim-powder">✨ ✨ ✨</div><div class="anim-dough-step3"></div>`;
+            } else if (step === 4) {
+                modalTitle.innerText = "步驟 4：測試變色";
+                modalDesc.innerText = "手指摸一下，哇！被摸到的地方變色了！";
+                stage.innerHTML = `<div class="anim-final-ball" id="animBall"></div><div class="anim-finger">👆</div>`;
+                const animBall = document.getElementById('animBall');
+                if (window.step4Interval) clearInterval(window.step4Interval);
+                window.step4Interval = setInterval(() => {
+                   setTimeout(()=>{ animBall.style.backgroundColor = '#ff7675'; }, 1200);
+                   setTimeout(()=>{ animBall.style.backgroundColor = '#4b4bc8'; }, 2500);
+                }, 3000);
+            }
+        }
+
+        function closeModal(event) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+                stage.innerHTML = '';
+                if (window.step4Interval) clearInterval(window.step4Interval);
+            }
+        }
+        function closeModalDirect() {
+            modal.style.display = 'none';
+            stage.innerHTML = '';
+            if (window.step4Interval) clearInterval(window.step4Interval);
+        }
+
+        /* --- 匯出功能 (Export Code) --- */
+        function exportHTML() {
+            // 取得整個 HTML 內容
+            const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+            // 建立 Blob 物件
+            const blob = new Blob([htmlContent], { type: "text/html" });
+
+            // 建立暫時的下載連結
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "神奇變色黏土.html"; // 下載的檔案名稱
+            
+            // 觸發下載
+            document.body.appendChild(a);
+            a.click();
+            
+            // 清理
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
